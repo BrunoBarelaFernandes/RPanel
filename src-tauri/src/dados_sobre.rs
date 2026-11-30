@@ -85,7 +85,7 @@ pub(crate) fn info() -> DadosSobre{
     dados.sistema_janelas=sistema_janelas();
     dados.nome_host = System::host_name().unwrap_or_else(|| "Desconhecido".to_string());
     dados.idioma = idioma_sistema();
-    dados.interface_rede = interface_rede_atual().expect("REASON");
+    dados.interface_rede = interface_rede_atual().unwrap_or_else(|| "".to_string());
     dados.mac = rede_mac(interface_rede_atual());
     dados.ip = rede_ip(interface_rede_atual());
     dados.fabricante_placa_mae=ler_dmi("board_vendor");
