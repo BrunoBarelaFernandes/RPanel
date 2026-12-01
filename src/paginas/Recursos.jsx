@@ -1,4 +1,5 @@
-import {Activity, Cpu, Gauge, HardDrive, Info, List, MemoryStick, Wifi, EthernetPort, Gpu, Microchip} from 'lucide-react';
+import {Activity, Cpu, Gauge, HardDrive, Info, List, MemoryStick, Wifi, EthernetPort, Gpu, Microchip, Eye, EyeClosed, EyeOff} from 'lucide-react';
+import { useState, useEffect } from 'react';
 import CardRecursos from '../components/CardRecursos';
 import './Recursos.css';
 
@@ -61,9 +62,21 @@ function formatarMemoria2(valor) {
 }
 
 
+function Recursos({labels, labelsAvisos, monitor, monitorGPU, dadosSistemaRAM, att, historicoCPU, historicoRAM, historicoGPU, historicoVRAM, historicoDownload, historicoUpload}){
+const [visivel, setVisivel] = useState(false);
+function atualizar(){
+  if (!monitor.cpu.usoPercentual || 
+      !monitorGPU.modelo ||
+      !monitor.ram.usoPercentual ||
+      !monitorGPU.memoriaTotal ||
+      !monitor.disco.usoPercentual ||
+      !monitor.rede.interface){
+        setVisivel(!visivel); 
+        att();
+      }
+}
 
-function Recursos({labels, labelsAvisos, monitor, monitorGPU, dadosSistemaRAM, historicoCPU, historicoRAM, historicoGPU, historicoVRAM, historicoDownload, historicoUpload}){
-return (
+  return (
     <>
     <div className="conteudo-painel">
             <div className="cabecalho-secao">
@@ -71,13 +84,24 @@ return (
                 <h2>{labels?.titulo}</h2>
                 <p>{labels?.descricao}</p>
               </div>
+              <div className="btn-visualizar-monitor" onClick={() => {atualizar();}}>
               <span className="etiqueta-monitoramento"><span /> {labels?.descricao2}</span>
+              {
+              !monitor.cpu.usoPercentual || 
+              !monitorGPU.modelo ||
+              !monitor.ram.usoPercentual ||
+              !monitorGPU.memoriaTotal ||
+              !monitor.disco.usoPercentual ||
+              !monitor.rede.interface 
+              ? visivel ? <EyeClosed /> : <Eye /> : <EyeOff />}
+              </div>
             </div>
 
             <div className="grade-recursos">
 
               
 
+              {visivel && !monitor.cpu.usoPercentual ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitor.cpu.usoPercentual ? true : false}
@@ -94,7 +118,9 @@ return (
               labels={labels} 
               labelsAvisos={labelsAvisos}
              />
+             }
 
+              {visivel && !monitorGPU.modelo ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitorGPU.usoPercentual || monitorGPU.modelo != labelsAvisos?.desconhecido || monitorGPU.temperatura ? true : false}
@@ -111,7 +137,9 @@ return (
               labels={labels} 
               labelsAvisos={labelsAvisos}
              />
+            }
 
+              {visivel && !monitor.ram.usoPercentual ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitor.ram.usoPercentual ? true : false}
@@ -139,9 +167,10 @@ return (
               labels={labels} 
               labelsAvisos={labelsAvisos}
               />
+              }
 
 
-
+              {visivel && !monitorGPU.modelo ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitorGPU.memoriaTotal ? true : false}
@@ -158,7 +187,9 @@ return (
               labels={labels} 
               labelsAvisos={labelsAvisos}
               />
-
+              }
+              
+              {visivel && !monitor.disco.usoPercentual ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitor.disco.usoPercentual ? true : false}
@@ -172,10 +203,12 @@ return (
               labels={labels} 
               labelsAvisos={labelsAvisos}
               />
+              }
 
+              {visivel && !monitor.rede.interface ? "" :
               <CardRecursos 
               tipo="GraficoRede"
-              ativado={monitor.rede.interface != labelsAvisos?.indefinido ? true : false}
+              ativado={monitor.rede.interface ? true : false}
               icone={EthernetPort}
               titulo={labels?.redeTitulo}
               download={monitor.rede.download}
@@ -187,6 +220,7 @@ return (
               labels={labels}
               labelsAvisos={labelsAvisos}
               />
+              }
 
             </div>
 

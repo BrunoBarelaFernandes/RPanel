@@ -1,10 +1,21 @@
 import './StatusInternet.css';
 import { Globe } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
-function StatusInternet({ conectado = true, labels }) {
+
+function StatusInternet({ conectado = true, labels, att}) {
   const classeEstado = conectado
     ? 'status-internet--conectado'
     : 'status-internet--desconectado';
+    
+  const estado = useRef(conectado);
+
+  useEffect(() => {
+    if (estado.current !== conectado) {
+      estado.current = conectado;
+      att();
+    }
+  }, [conectado, att]);
 
   return (
     <div

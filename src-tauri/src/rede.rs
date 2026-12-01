@@ -60,7 +60,7 @@ pub(crate) fn rede_mac(redes: &Networks, interface_atual: Option<String>) -> Str
             redes.get(nome.as_str())
                 .map(|dados| dados.mac_address().to_string())
         })
-        .unwrap_or_else(|| "Indisponível".to_string())
+        .unwrap_or_else(|| "".to_string())
 }
 
 // Pega IP atual
@@ -74,7 +74,7 @@ pub(crate) fn rede_ip( redes: &Networks, interface_atual: Option<String>) -> Str
                     .map(|rede| rede.addr.to_string())
             })
         })
-        .unwrap_or_else(|| "Indisponível".to_string())
+        .unwrap_or_else(|| "".to_string())
 }
 
 // Pega gateway atual
@@ -107,7 +107,7 @@ pub(crate) fn rede_rx_tx( redes: &mut Networks, interface_atual: Option<String>)
     redes.refresh(true);
 
     let mut rede_d = DadosRede {
-        interface: "Desconhecido".to_string(),
+        interface: "".to_string(),
         download: 0.0,
         upload: 0.0,
     };

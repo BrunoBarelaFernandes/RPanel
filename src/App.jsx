@@ -15,6 +15,7 @@ import './App.css';
 
 
 function App() {
+  const [labels, setLabels] = useState([]);
   const [pagina, setPagina] = useState('recursos');
   const [att, setAtt] = useState(false);
   const [dadosSistemaRAM, setDadosSistemaRAM] = useState({
@@ -24,24 +25,23 @@ function App() {
     cpu: { usoPercentual: 0, temperatura: null },
     ram: { total: 0, usada: 0, restante: 0, usoPercentual: 0 },
     swp: { total: 0, usada: 0, restante: 0, usoPercentual: 0 },
-    disco: { tipo: "Indefinido", total: 0, usada: 0, restante: 0, usoPercentual: 0 },
-    rede: { interface: "Indefinido", download: 0, upload: 0 },
+    disco: { tipo: labels?.labelsAvisos?.indefinido, total: 0, usada: 0, restante: 0, usoPercentual: 0 },
+    rede: { interface: labels?.labelsAvisos?.indefinido, download: 0, upload: 0 },
     tempoOs: "0", dataHora: "00/00/0000 - 00:00:00"
   });
   const [IndicadorInternet, setIndicadorInternet] = useState(true);
   const [monitorGPU, setMonitorGPU] = useState({
-    fabricante: "Desconhecido", modelo: "Desconhecido", usoPercentual: 0, usoPercentualMemoria: 0, temperatura: null,
+    fabricante: labels?.labelsAvisos?.desconhecido, modelo: labels?.labelsAvisos?.desconhecido, usoPercentual: 0, usoPercentualMemoria: 0, temperatura: null,
     memoriaTotal: 0, memoriaUsada: 0, memoriaRestante: 0
   });
   const [dadosSobre, setDadosSobre] = useState({
-    nomeOs: "Desconhecido", versaoOs: "Desconhecido", kernel: "Desconhecido", sistemaJanelas: "Desconhecido", ambienteGrafico: "Desconhecido", nomeHost: "Desconhecido",
-    idioma: "Desconhecido", interfaceRede: "Desconhecido", mac: "Desconhecido", gateway: "Desconhecido", ip: "Desconhecido", fabricantePlacaMae: "Desconhecido",
-    modeloPlacaMae: "Desconhecido", versaoFirmware: "Desconhecido", monitor: "Desconhecido", discos: { lista: [] }, sobreRpanel: {
-      versao: "Desconhecido",
-      dataVersao: "Desconhecido", dev: "Desconhecido", nomeLinkGitHub: "Desconhecido", enderecoLinkGitHub: "Desconhecido", licenca: "Desconhecido"
+    nomeOs: labels?.labelsAvisos?.desconhecido, versaoOs: labels?.labelsAvisos?.desconhecido, kernel: labels?.labelsAvisos?.desconhecido, sistemaJanelas: labels?.labelsAvisos?.desconhecido, ambienteGrafico: labels?.labelsAvisos?.desconhecido, nomeHost: labels?.labelsAvisos?.desconhecido,
+    idioma: labels?.labelsAvisos?.desconhecido, interfaceRede: labels?.labelsAvisos?.desconhecido, mac: labels?.labelsAvisos?.desconhecido, gateway: labels?.labelsAvisos?.desconhecido, ip: labels?.labelsAvisos?.desconhecido, fabricantePlacaMae: labels?.labelsAvisos?.desconhecido,
+    modeloPlacaMae: labels?.labelsAvisos?.desconhecido, versaoFirmware: labels?.labelsAvisos?.desconhecido, monitor: labels?.labelsAvisos?.desconhecido, discos: { lista: [] }, sobreRpanel: {
+      versao: labels?.labelsAvisos?.desconhecido,
+      dataVersao: labels?.labelsAvisos?.desconhecido, dev: labels?.labelsAvisos?.desconhecido, nomeLinkGitHub: labels?.labelsAvisos?.desconhecido, enderecoLinkGitHub: labels?.labelsAvisos?.desconhecido, licenca: labels?.labelsAvisos?.desconhecido
     }
   });
-  const [labels, setLabels] = useState([]);
   const [idiomas, setIdiomas] = useState([]);
 
 
@@ -69,6 +69,7 @@ function App() {
     let cancelarIndicadorInternet;
     let cancelarMonitorGPU;
     let cancelarMonitorProcessos;
+
 
     invoke('idioma').then((idioma) => {
       setLabels(idioma);
@@ -189,6 +190,8 @@ function App() {
 
   }, [monitor, monitorGPU]);
 
+  
+
 
 const menuItems = [
   { id: 'recursos', label: labels.layout?.menuItemRecursos, icon: Gauge },
@@ -238,7 +241,7 @@ const menuItems = [
 
 
 
-          <StatusInternet conectado={IndicadorInternet} labels={labels.layout} />
+          <StatusInternet conectado={IndicadorInternet} labels={labels.layout} att={() => {setAtt(!att)}} />
 
 
 
@@ -254,6 +257,7 @@ const menuItems = [
           monitor={monitor} 
           monitorGPU={monitorGPU}
           dadosSistemaRAM={dadosSistemaRAM}
+          att={() => {setAtt(!att)}}
           historicoCPU={historicoCPU}
           historicoRAM={historicoRAM}
           historicoGPU={historicoGPU}
