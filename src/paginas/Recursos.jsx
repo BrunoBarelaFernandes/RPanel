@@ -3,6 +3,20 @@ import CardRecursos from '../components/CardRecursos';
 import './Recursos.css';
 
 
+function converterMemoria(valor) {
+  if (valor === null || valor === undefined || valor === '') return 0;
+
+  const bytes = Number(valor);
+  if (!Number.isFinite(bytes) || bytes < 0) return 0;
+
+  const MB = 1_000_000;
+  const GB = 1_000_000_000;
+
+  return bytes >= GB ? bytes / GB : bytes / MB;
+}
+
+
+
 function formatarMemoria(valor) {
   if (valor === null || valor === undefined || valor === '') return '—';
 
@@ -19,10 +33,10 @@ function formatarMemoria(valor) {
     });
 
   if (bytes >= GB) {
-    return `${formatar(bytes / GB)} GB`;
+    return `${formatar(bytes / GB)}\u00A0GB`;
   }
 
-  return `${formatar(bytes / MB)} MB`;
+  return `${formatar(bytes / MB)}\u00A0MB`;
 }
 function formatarMemoria2(valor) {
   if (valor === null || valor === undefined || valor === '') return '—';
@@ -40,10 +54,10 @@ function formatarMemoria2(valor) {
     });
 
   if (bytes >= GB) {
-    return `${formatar(Math.floor(bytes / GB))} GB`;
+    return `${formatar(Math.floor(bytes / GB))}\u00A0GB`;
   }
 
-  return `${formatar(Math.floor(bytes / MB))} MB`;
+  return `${formatar(Math.floor(bytes / MB))}\u00A0MB`;
 }
 
 
@@ -110,6 +124,17 @@ return (
               porcentagem={monitor.ram.usoPercentual}
               label={labels?.ramTitulo2}
               info={monitor.ram.usoPercentual ? labels?.ramLabelUsada+" "+formatarMemoria(monitor.ram.usada)+" "+labels?.ramLabelLivre+" "+formatarMemoria(monitor.ram.restante):labelsAvisos?.indefinido} 
+              labelDetalhes={labels?.ramDetalhes}
+              SWP={monitor?.swp.usoPercentual ?
+                 converterMemoria(monitor?.swp.usada) > Math.floor(converterMemoria(monitor?.swp.total)) ?
+                  formatarMemoria2(monitor?.swp.usada)+"/"+formatarMemoria2(monitor?.swp.total)
+                  :
+                  formatarMemoria(monitor?.swp.usada)+"/"+formatarMemoria2(monitor?.swp.total)
+                :
+                labelsAvisos?.indefinido
+                } 
+              valorSWP={monitor?.swp?.usoPercentual}
+              labelSWP="SWP"
               labelDetalhes={labels?.ramDetalhes}
               labels={labels} 
               labelsAvisos={labelsAvisos}

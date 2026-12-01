@@ -14,8 +14,6 @@ import './App.css';
 
 
 
-
-
 function App() {
   const [pagina, setPagina] = useState('recursos');
   const [att, setAtt] = useState(false);
@@ -25,6 +23,7 @@ function App() {
   const [monitor, setMonitor] = useState({
     cpu: { usoPercentual: 0, temperatura: null },
     ram: { total: 0, usada: 0, restante: 0, usoPercentual: 0 },
+    swp: { total: 0, usada: 0, restante: 0, usoPercentual: 0 },
     disco: { tipo: "Indefinido", total: 0, usada: 0, restante: 0, usoPercentual: 0 },
     rede: { interface: "Indefinido", download: 0, upload: 0 },
     tempoOs: "0", dataHora: "00/00/0000 - 00:00:00"

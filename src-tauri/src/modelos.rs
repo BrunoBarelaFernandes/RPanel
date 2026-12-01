@@ -49,6 +49,7 @@ pub(crate) struct DadosProcesso {
 pub(crate) struct DadosMonitor {
     pub(crate) cpu: DadosCPU,
     pub(crate) ram: DadosRam,
+    pub(crate) swp: DadosRam,
     pub(crate) disco: DadosDisco,
     pub(crate) rede: DadosRede,
     pub(crate) tempo_os: String,

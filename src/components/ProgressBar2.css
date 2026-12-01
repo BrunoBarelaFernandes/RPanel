@@ -1,0 +1,47 @@
+@property --angulo {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.progress-bar2 {
+  --gauge-color: #61dafb;
+  --gauge-track: #303a462c;
+  --gauge-text: #f3f6fa;
+  --gauge-muted: #a3afbd;
+
+  display: flex;
+  width: min(100%, 220px);
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--gauge-text);
+  font-family: inherit;
+}
+
+.progress-bar-b2 {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--gauge-track);
+  overflow: hidden;
+  transition: --angulo 700ms ease;
+  top:1px;
+}
+
+.progress-bar-b2::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--cor1) 0%,
+    var(--cor2) 50%,
+    var(--cor3) 100%
+  );
+  /* Converte 0deg..180deg em 0%..100% automaticamente */
+  --pct: calc((var(--angulo) / 180deg) * 100%);
+  clip-path: inset(0 calc(100% - var(--pct)) 0 0 round 999px);
+}

@@ -63,6 +63,8 @@ pub(crate) fn monitorar_sistema(app: tauri::AppHandle) {
 
         let total_ram = monitor.sistema.total_memory() as f64;
         let usada_ram = monitor.sistema.used_memory() as f64;
+        let total_swap = monitor.sistema.total_swap() as f64;
+        let usada_swap = monitor.sistema.used_swap() as f64;
 
         monitor.discos.refresh(true);
         let disco = disco_os_data(&monitor.discos);
@@ -99,6 +101,7 @@ pub(crate) fn monitorar_sistema(app: tauri::AppHandle) {
                 temperatura: temperatura_cpu.unwrap_or(0),
             },
             ram: ram_leitura(total_ram, usada_ram),
+            swp: ram_leitura(total_swap, usada_swap),
             disco: disco,
             rede: rede_atual,
             tempo_os: tempo_sistema(labels.clone()),

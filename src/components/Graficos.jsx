@@ -8,7 +8,7 @@ import './Graficos.css';
 export default function Grafico({
     historico = [],
     cor = '#00e5ff',
-    altura = 80,
+    altura = 60,
     top = 170
 }) {
     const container = useRef(null);
