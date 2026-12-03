@@ -124,7 +124,7 @@ function Processos({ labels, processos = [], onEncerrar }) {
                       </td>
                       <td className="processo-valor">{formatarMemoria(processo.ram)}</td>
                       <td className="processo-valor">{formatarPercentual(processo.cpu)}</td>
-                      <td className="processo-valor">{formatarPercentual(processo.gpuPercentual)}</td>
+                      <td className="processo-valor">{formatarPercentual(processo.gpu)}</td>
                     </tr>
                   );
                 })

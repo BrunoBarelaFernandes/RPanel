@@ -42,6 +42,7 @@ pub(crate) struct DadosProcesso {
     pub(crate) nome: String,
     pub(crate) ram: f64,
     pub(crate) cpu: f64,
+    pub(crate) gpu: f64,
 }
 
 #[derive(Clone, Serialize)]

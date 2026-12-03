@@ -1,6 +1,7 @@
 
 use sysinfo::{ProcessesToUpdate, ProcessRefreshKind};
 use std::{thread, time::Duration};
+use std::time::Instant;
 use std::sync::{Arc, Mutex, mpsc};
 use std::{process::Command};
 use std::fs;
@@ -12,6 +13,7 @@ use tauri::Emitter;
 use std::collections::HashMap;
 use crate::MONITOR_PROCESSOS;
 use std::collections::HashSet;
+use crate::gpu;
 use crate::MONITOR;
 
 fn corretor_nome(nome: &str)->String{
@@ -265,7 +267,7 @@ pub(crate) fn processos(app: tauri::AppHandle){
                     }
                 }
             });
-
+    let mut registros_gpu: HashMap<u64, (u64, Option<u64>, Instant)> = HashMap::new();
     loop{
         if !*MONITOR_PROCESSOS.lock().unwrap() {
             thread::sleep(Duration::from_millis(200));
@@ -294,6 +296,7 @@ pub(crate) fn processos(app: tauri::AppHandle){
         let (mut pids_principais, pids_jogos_steam) =pids.lock().unwrap().clone();
         pids_principais.sort_unstable();
         pids_principais.dedup();
+        let pids_principais2 = pids_principais.clone();
         let mut lista: Vec<DadosProcesso> = Vec::new();
         for pid in pids_principais {
             let Some(processo_principal) = monitor.sistema.process(sysinfo::Pid::from_u32(pid)) else {
@@ -302,8 +305,12 @@ pub(crate) fn processos(app: tauri::AppHandle){
 
             let mut ram_total = 0.0;
             let mut cpu_total = 0.0;
+            let mut gpu_total = 0.0;
             let mut nome_app = corretor_nome(&processo_principal.name().to_string_lossy());
             let mut filho = false;
+            gpu_total = gpu::gpu_pid(&registros_gpu, pid.into());
+            registros_gpu = gpu::registrador(registros_gpu, pid.into());
+           //println!("{}", gpu_total);
             for pid_processo in pids_da_arvore(pid) {
                 if let Some(processo) = monitor.sistema.process(sysinfo::Pid::from_u32(pid_processo)) {
                     ram_total += processo.memory() as f64;
@@ -328,6 +335,7 @@ pub(crate) fn processos(app: tauri::AppHandle){
                     nome: steam::nome(pid),
                     ram: ram_total,
                     cpu: cpu_total / quantidade_cpus,
+                    gpu: gpu_total,
             });
             }
             else{
@@ -337,8 +345,10 @@ pub(crate) fn processos(app: tauri::AppHandle){
                 nome: maiuscula_inicial(&nome_app.to_string()),
                 ram: ram_total,
                 cpu: cpu_total / quantidade_cpus,
+                gpu: gpu_total,
             });
         }}
+        gpu::limpar_registros(registros_gpu.clone(), pids_principais2);
         if lista.is_empty(){
             lista.push(DadosProcesso {
                 icone: "null".to_string(),
@@ -346,6 +356,7 @@ pub(crate) fn processos(app: tauri::AppHandle){
                 nome: "null".to_string(),
                 ram: 0.0,
                 cpu: 0.0,
+                gpu: 0.0,
             });
         }
         else{

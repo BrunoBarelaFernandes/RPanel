@@ -2,7 +2,8 @@ use std::{thread, time::Duration};
 
 use tauri::Emitter;
 use gfxinfo::{active_gpu};
-
+use std::{fs};
+use std::{collections::HashMap, time::Instant};
 use crate::{
     modelos::{DadosGPU},
 };
@@ -96,4 +97,66 @@ pub(crate) fn consultar_gpu()->DadosGPU{
     } else {0};
 
     dados_gpu
+}
+
+
+
+fn ler_contador_gpu(pid: u64) -> u64 {
+    let diretorio = format!("/proc/{pid}/fdinfo");
+
+    let Ok(arquivos) = fs::read_dir(diretorio) else {return 0;};
+    for resultado_entrada in arquivos {
+        let Ok(entrada) = resultado_entrada else {
+            continue;
+        };
+        let Ok(conteudo) = fs::read_to_string(entrada.path()) else {continue;};
+        
+        if let Some(linha) = conteudo
+            .lines()
+            .find(|linha| linha.starts_with("drm-engine-gfx:"))
+            .and_then(|linha| linha.split_once(':'))
+            .and_then(|(_, valor)| valor.split_whitespace().next())
+        {return linha.parse::<u64>().unwrap_or(0);}
+    }
+    0
+}
+
+pub (crate) fn registrador(mut registros: HashMap<u64, (u64, Option<u64>, Instant)>, pid: u64)->HashMap<u64, (u64, Option<u64>, Instant)>{
+
+    match registros.get(&pid){
+        Some(valor) => {
+            if !valor.1.is_none() {
+                if let Some(contador) = valor.1 {
+                    registros.insert(pid, (contador, Some(ler_contador_gpu(pid)), Instant::now()));
+                }
+            }
+            else{
+                let v = valor.0;
+                let t = valor.2;
+                registros.insert(pid, (v, Some(ler_contador_gpu(pid)), t));                 
+            }
+        },
+        None => {
+            registros.insert(pid, (ler_contador_gpu(pid), None, Instant::now()));
+        }
+    }
+registros
+}
+
+pub (crate) fn limpar_registros(mut registros: HashMap<u64, (u64, Option<u64>, Instant)>, pids: Vec<u32>)->HashMap<u64, (u64, Option<u64>, Instant)>{
+    registros.retain(|pid, _| pids.contains(&(*pid as u32)));
+    registros
+}
+
+
+pub (crate) fn gpu_pid(mut registro:&HashMap<u64, (u64, Option<u64>, Instant)>, pid: u64) -> f64{
+     if let Some(dados) = registro.get(&pid){
+        if dados.1.unwrap_or(0) != 0 {
+            let i = dados.2.elapsed().as_nanos() as f64;
+            let diferenca = dados.1.unwrap_or(0).saturating_sub(dados.0);
+            return format!("{:.1}", (diferenca as f64 / i as f64 * 100.0)).parse::<f64>().unwrap_or(0.0);        
+        }
+        else{return 0.0;}
+    }
+    0.0
 }
