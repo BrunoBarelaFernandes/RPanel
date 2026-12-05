@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Activity, Cpu, Gauge, HardDrive, Info, List, MemoryStick, Wifi, EthernetPort, Gpu, Microchip, Languages } from 'lucide-react';
+import { Activity, Cpu, Gauge, HardDrive, Info, List, MemoryStick, Wifi, EthernetPort, Gpu, Microchip, Languages, HouseCog } from 'lucide-react';
 import Recursos from './paginas/Recursos';
 import Sobre from './paginas/Sobre';
 import Processos from './paginas/Processos';
+import Inicializacoes from './paginas/Inicializacoes';
 import StatusInternet from './components/StatusInternet';
 import PopUpIdiomas from './components/PopUpIdiomas'
 import './App.css';
@@ -43,6 +44,9 @@ function App() {
     }
   });
   const [idiomas, setIdiomas] = useState([]);
+
+  const [desktop, setDesktop] = useState([]);
+
 
 
   const [dadosProcessos, setDadosProcessos] = useState([]);
@@ -133,6 +137,10 @@ function App() {
     invoke('info')
       .then((dados) => { if (ativo) setDadosSobre(dados); })
       .catch((erro) => { console.error('Não foi possível carregar os DadosSobre:', erro); });
+    
+    invoke('listar_autostart')
+      .then((dados) => { if (ativo) setDesktop(dados); })
+      .catch((erro) => { console.error('Não foi possível carregar dados de Desktop:', erro); });
 
     return () => {
       ativo = false;
@@ -150,6 +158,10 @@ function App() {
 
     if (pagina === "sobre") {
       invoke('solicitar', { sistema: "true", gpu: "true", processos: "false" });
+    }
+
+    if (pagina === "inicializacao") {
+      invoke('solicitar', { sistema: "false", gpu: "false", processos: "false" });
     }
   }, [pagina]);
 
@@ -196,6 +208,7 @@ function App() {
 const menuItems = [
   { id: 'recursos', label: labels.layout?.menuItemRecursos, icon: Gauge },
   { id: 'processos', label: labels.layout?.menuItemProcessos, icon: List },
+  { id: 'inicializacao', label: "Inicializações", icon: HouseCog },
   { id: 'sobre', label: labels.layout?.menuItemSobre, icon: Info },
 ];
 
@@ -275,6 +288,8 @@ const menuItems = [
          dadosSobre={dadosSobre} 
          />}
         {pagina === 'processos' && <Processos labels={labels.processo} processos={dadosProcessos} />}
+
+        {pagina === 'inicializacao' && <Inicializacoes labels={labels.inicializacao} aplicativos={desktop} />}
 
       </section>
 

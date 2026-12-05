@@ -163,6 +163,7 @@ pub(crate) struct Labels {
     pub(crate) recurso: RecursoLabel,
     pub(crate) processo: ProcessoLabel,
     pub(crate) sobre: SobreLabel,
+    pub(crate) inicializacao: InicializacoesLabel,
     pub(crate) aviso_valores: AvisoValoresLabel,
 }
 
@@ -184,6 +185,7 @@ pub(crate) struct LayoutLabel {
     pub(crate) menu_item_recursos: String,
     pub(crate) menu_item_processos: String,
     pub(crate) menu_item_sobre: String,
+    pub(crate) menu_item_inicializacoes: String,
     pub(crate) status_internet_titulo: String,
     pub(crate) status_internet_conectado: String,
     pub(crate) status_internet_desconectado: String,
@@ -350,10 +352,37 @@ pub(crate) struct SobreLabel {
     pub(crate) parte_sobre_relatorio_especificacao: String,
     pub(crate) parte_sobre_relatorio_nome: String,
 
-
-
-
 }
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct InicializacoesLabel {
+    rotulo_inicializacoes: String,
+    titulo_inicializacoes: String,
+    descricao_inicializacoes: String,
+    aplicativo: String,
+    chamada: String,
+    terminal: String,
+    executar_terminal: String,
+    ativado: String,
+    nenhum_aplicativo: String,
+    selecionado: String,
+    selecione_aplicativo: String,
+    adicionar: String,
+    editar: String,
+    remover: String,
+    adicionar_aplicativo: String,
+    editar_aplicativo: String,
+    nome: String,
+    sim: String,
+    nao: String,
+    cancelar: String,
+    salvando: String,
+    salvar: String,
+    aplicativos: String,
+    erro_arquivo_desktop: String
+}
+
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -378,4 +407,16 @@ pub(crate) struct Relatorio{
     pub(crate) dados_gpu: DadosGPU,
     pub(crate) dados_disco: DadosDisco,
     pub(crate) labels: Labels,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ConfigStart {
+    pub(crate) arquivo: String,
+    pub(crate) tipo: String,
+    pub(crate) nome: String,
+    pub(crate) exec: String,
+    pub(crate) terminal: bool,
+    pub(crate) hidden: bool,
+    pub(crate) inicializacao: bool
 }

@@ -18,6 +18,7 @@ mod idioma;
 mod monitor_tv;
 mod relatorio;
 mod info_rpanel;
+mod inicializacoes;
 use crate::info_rpanel::INFO_RPANEL;
 pub static MONITOR: OnceLock<Mutex<DadosSysInfo>> = OnceLock::new();
 
@@ -77,6 +78,9 @@ pub fn run() {
             idioma::mudar_idioma,
             idioma::lista_idiomas,
             relatorio::criar_relatorio,
+            inicializacoes::listar_autostart,
+            inicializacoes::desktop,
+            inicializacoes::del_desktop,
             ])
         .run(tauri::generate_context!())
         .expect("Erro aplicação RPanel");
