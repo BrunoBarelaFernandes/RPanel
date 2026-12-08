@@ -2,6 +2,7 @@
   width: min(100%, 1380px);
   margin: 0 auto;
   padding: 32px clamp(28px, 5vw, 70px) 40px;
+
 }
 
 .processos-secao {
@@ -19,6 +20,7 @@
   gap: 18px;
   padding: 21px 22px;
   border-bottom: 1px solid rgba(139, 161, 197, 0.11);
+  
 }
 
 .processos-rotulo {
@@ -54,10 +56,14 @@
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  
 }
 
 .processos-tabela-rolagem {
-  overflow-x: auto;
+  height: calc(100vh - 360px);
+  overflow: hidden;
+  overflow-y: auto;
+
 }
 
 .processos-tabela {
@@ -67,6 +73,8 @@
   color: #c9d4e3;
   font-size: 12px;
   text-align: left;
+  overflow:hidden; 
+    
 }
 
 .processos-tabela th {

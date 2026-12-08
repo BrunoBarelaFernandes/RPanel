@@ -208,7 +208,7 @@ function App() {
 const menuItems = [
   { id: 'recursos', label: labels.layout?.menuItemRecursos, icon: Gauge },
   { id: 'processos', label: labels.layout?.menuItemProcessos, icon: List },
-  { id: 'inicializacao', label: "Inicializações", icon: HouseCog },
+  { id: 'inicializacao', label: labels.layout?.menuItemInicializacoes, icon: HouseCog },
   { id: 'sobre', label: labels.layout?.menuItemSobre, icon: Info },
 ];
 

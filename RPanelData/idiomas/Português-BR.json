@@ -1,4 +1,3 @@
-
 {
   "infoIdioma": {
     "idioma": "Português BR",
@@ -11,6 +10,7 @@
     "menuItemRecursos": "Recursos",
     "menuItemProcessos": "Processos",
     "menuItemSobre": "Sobre",
+    "menuItemInicializacoes": "Inicialização",
     "statusInternetTitulo": "INTERNET",
     "statusInternetConectado": "CONECTADO",
     "statusInternetDesconectado": "SEM ACESSO",
@@ -86,7 +86,6 @@
     "parteSistemaTitulo": "VISÃO GERAL",
     "parteSistemaTitulo2": "Sistema",
     "parteSistemaDescricao": "Identificação e estado atual do computador.",
-
     "parteSistemaOs": "Sistema operacional",
     "parteSistemaNomeHost": "Nome da máquina",
     "parteSistemaKernel": "Kernel",
@@ -106,7 +105,6 @@
     "parteSistemaPlacaMae": "Placa-mãe",
     "parteSistemaVersaoFirmware": "Versão do firmware",
     "parteSistemaMonitor": "Monitor",
-
     "parteHardwareTitulo": "HARDWARE",
     "parteHardwareTitulo2": "Recursos",
     "parteHardwareDescricao": "Componentes instalados nesse sistema.",
@@ -129,7 +127,6 @@
     "parteArmazenamentoTituloTabelaUsado": "USADO",
     "parteArmazenamentoTituloTabelaLivre": "LIVRE",
     "parteArmazenamentoMarcaSistemaTabela": "SISTEMA",
-
     "parteSobreTitulo": "SOBRE",
     "parteSobreTitulo2": "Informações",
     "parteSobreDescricao": "Informações do RPanel",
@@ -145,7 +142,6 @@
     "parteSobreDoacaoPopupBotaoCancelar": "Cancelar",
     "parteSobreDoacaoPopupBotaoVoltar": "Voltar",
     "parteSobreDoacaoPopupBotaoFechar": "Fechar",
-
     "parteSobreRelatorioBotaoTitulo": "Gerar relatório",
     "parteSobreRelatorioBotaoDescricao": "Exporte as informações do sistema em PDF",
     "parteSobreRelatorioBotaoGerar": "Gerando relatório...",
@@ -154,9 +150,32 @@
     "parteSobreRelatorioComponente": "Componente",
     "parteSobreRelatorioEspecificacao": "Especificação",
     "parteSobreRelatorioNome": "Relatório"
-    
-    
-
+  },
+  "inicializacao": {
+    "rotuloInicializacoes": "APLICATIVOS",
+    "tituloInicializacoes": "Inicialização",
+    "descricaoInicializacoes": "Gerencie os aplicativos iniciados automaticamente na sessão.",
+    "aplicativo": "Aplicativo",
+    "chamada": "Caminho ou comando",
+    "terminal": "Terminal",
+    "executarTerminal": "Executar no terminal",
+    "ativado": "Ativado",
+    "nenhumAplicativo": "Nenhum aplicativo cadastrado.",
+    "selecionado": "Selecionado",
+    "selecioneAplicativo": "Selecione um aplicativo.",
+    "adicionar": "Adicionar",
+    "editar": "Editar",
+    "remover": "Remover",
+    "adicionarAplicativo": "Adicionar aplicativo",
+    "editarAplicativo": "Editar aplicativo",
+    "nome": "Nome",
+    "sim": "Sim",
+    "nao": "Não",
+    "cancelar": "Cancelar",
+    "salvando": "Salvando...",
+    "salvar": "Salvar",
+    "aplicativos": "aplicativos",
+    "erroArquivoDesktop": "O arquivo .desktop não foi informado."
   },
   "avisoValores": {
     "semGpu": "GPU indisponível!",

@@ -58,7 +58,9 @@
 }
 
 .inicializacoes-tabela-rolagem {
-  overflow-x: auto;
+  height: calc(100vh - 360px);
+  overflow: hidden;
+  overflow-y: auto;
 }
 
 .inicializacoes-tabela {

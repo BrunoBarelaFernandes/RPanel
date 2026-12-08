@@ -153,7 +153,7 @@ function atualizar(){
               label={labels?.ramTitulo2}
               info={monitor.ram.usoPercentual ? labels?.ramLabelUsada+" "+formatarMemoria(monitor.ram.usada)+" "+labels?.ramLabelLivre+" "+formatarMemoria(monitor.ram.restante):labelsAvisos?.indefinido} 
               labelDetalhes={labels?.ramDetalhes}
-              SWP={monitor?.swp.usoPercentual ?
+              SWP={monitor?.swp.total ?
                  converterMemoria(monitor?.swp.usada) > Math.floor(converterMemoria(monitor?.swp.total)) ?
                   formatarMemoria2(monitor?.swp.usada)+"/"+formatarMemoria2(monitor?.swp.total)
                   :

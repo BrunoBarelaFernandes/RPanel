@@ -19,6 +19,7 @@ use crate::MONITOR;
 fn corretor_nome(nome: &str)->String{
 let nomes: HashMap<String, String> = HashMap::from([
     ("oosplash".to_string(), "LibreOffice".to_string()),
+    ("HytaleClient".to_string(), "Hytale".to_string()),
 ]);
 
 if let Some(n) = nomes.get(nome){n.to_string()}
@@ -190,10 +191,9 @@ fn filtro_pids() -> (Vec<u32>, Vec<u32>) {
                 pids.push(pid);
 
                 if nome.to_lowercase().contains("steam") {
-                    if let Some(pid_jogo) = steam::pid(pid) {
-                        pids.push(pid_jogo);
-                        pids_jogos_steam.push(pid_jogo);
-                    }
+                    //println!("PID JOGO STEAM ENTRADA: {}", pid);
+                        pids_jogos_steam.push(pid);
+                    
                 }
             }
         } else if nome.starts_with("snap.") && nome.ends_with(".scope") {
@@ -329,6 +329,7 @@ pub(crate) fn processos(app: tauri::AppHandle){
             if snap::icone(pid) != ""{icone=snap::icone(pid);}
 
             if pids_jogos_steam.contains(&pid){
+                //println!("STEAM PID: {} Nome {} Icone: {}", pid, steam::nome(pid), steam::icone(pid));
                 lista.push(DadosProcesso {
                     icone: steam::icone(pid),
                     pid,
