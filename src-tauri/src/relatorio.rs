@@ -72,12 +72,16 @@ fn relatorio(app: tauri::AppHandle, dados: Relatorio) -> Result<(), Box<dyn std:
 
     let caminho = app.path()
     .resource_dir().expect("ERRO: Caminho config")
+    .join("_up_")
     .join("RPanelData")
     .join("assets")
     .join("fontes");
 
-    let fonte = fonts::from_files(caminho, "LiberationSans", None,)?;
 
+
+
+    let fonte = fonts::from_files(caminho, &dados.labels.info_idioma.fonte, None,)?;
+    
 
     let mut doc = Document::new(fonte);
 
@@ -257,9 +261,10 @@ pub(crate) async fn criar_relatorio(app: tauri::AppHandle) -> Result<(), String>
             }
         };
 
-        relatorio(app.clone(), dados);
+        relatorio(app.clone(), dados)
+    .map_err(|erro| erro.to_string())
 
     })
     .await
-    .map_err(|erro| erro.to_string())
+    .map_err(|erro| erro.to_string())?
 }

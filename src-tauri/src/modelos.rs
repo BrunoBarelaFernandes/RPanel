@@ -173,6 +173,7 @@ pub(crate) struct Labels {
 pub(crate) struct InfoIdioma {
     pub(crate) idioma: String,
     pub(crate) arquivo: String,
+    pub(crate) fonte: String,
     pub(crate) versao: String,
 }
 

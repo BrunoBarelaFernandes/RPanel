@@ -60,11 +60,11 @@ function App() {
 
   const [popupAberto, setPopupAberto] = useState(false);
 
-  // useEffect(() => {
-  //   const bloquearMenuPadrao = (event) => { event.preventDefault(); };
-  //   document.addEventListener("contextmenu", bloquearMenuPadrao);
-  //   return () => { document.removeEventListener("contextmenu", bloquearMenuPadrao); };
-  // }, []);
+  useEffect(() => {
+    const bloquearMenuPadrao = (event) => { event.preventDefault(); };
+    document.addEventListener("contextmenu", bloquearMenuPadrao);
+    return () => { document.removeEventListener("contextmenu", bloquearMenuPadrao); };
+  }, []);
 
 
   useEffect(() => {
