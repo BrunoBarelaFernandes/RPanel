@@ -1,22 +1,21 @@
-use std::{ path::Path, thread, time::Duration};
+use std::{thread, time::Duration};
 
-use sysinfo::{Components, DiskKind, Disks, Networks, System};
 use tauri::Emitter;
-use gfxinfo::{active_gpu, GpuInfo};
-
+use gfxinfo::{active_gpu};
+use std::{fs};
+use std::{collections::HashMap, time::Instant};
 use crate::{
     modelos::{DadosGPU},
 };
 use crate::MONITOR_GPU;
 
 
-const GB: f64 = 1_073_741_824.0;
-const MB: f64 = 1_048_576.0;
 
 pub(crate) fn monitorar_gpu(app: tauri::AppHandle){
 
     loop{
         if !*MONITOR_GPU.lock().unwrap() {
+            thread::sleep(Duration::from_millis(200));
             continue;
         }
     thread::sleep(Duration::from_secs(1));
@@ -58,3 +57,106 @@ pub(crate) fn monitorar_gpu(app: tauri::AppHandle){
     let _ = app.emit("DadosMonitorGPU", dados_gpu);
 
 }}
+
+
+pub(crate) fn consultar_gpu()->DadosGPU{
+
+    let mut dados_gpu = DadosGPU {
+        fabricante: "".to_string(),
+        modelo: "".to_string(),
+        uso_percentual: 0,
+        uso_percentual_memoria: 0,
+        temperatura: 0.0,
+        memoria_total: 0.0,
+        memoria_usada: 0.0,
+        memoria_restante: 0.0,
+    };
+
+    let gpu = match active_gpu() {
+        Ok(gpu) => gpu,
+        Err(erro) => {
+            eprintln!("Não foi possível obter a GPU: {erro}");
+            return dados_gpu;
+        }
+    };
+
+    let info = gpu.info();
+
+    dados_gpu.fabricante=gpu.vendor().to_string();
+    dados_gpu.modelo= gpu.model().to_string();
+
+    dados_gpu.uso_percentual=info.load_pct() as u8;
+    dados_gpu.temperatura=info.temperature() as f64 / 1000.0;
+
+    dados_gpu.memoria_total=(info.total_vram() as f64).round();
+    dados_gpu.memoria_usada=(info.used_vram() as f64).round();
+    dados_gpu.memoria_restante=dados_gpu.memoria_total-dados_gpu.memoria_usada;
+    dados_gpu.uso_percentual_memoria = 
+    if dados_gpu.memoria_total > 0.0 {
+        (dados_gpu.memoria_usada / dados_gpu.memoria_total * 100.0).round() as u8
+    } else {0};
+
+    dados_gpu
+}
+
+
+
+fn ler_contador_gpu(pid: u64) -> u64 {
+    let diretorio = format!("/proc/{pid}/fdinfo");
+
+    let Ok(arquivos) = fs::read_dir(diretorio) else {return 0;};
+    for resultado_entrada in arquivos {
+        let Ok(entrada) = resultado_entrada else {
+            continue;
+        };
+        let Ok(conteudo) = fs::read_to_string(entrada.path()) else {continue;};
+        
+        if let Some(linha) = conteudo
+            .lines()
+            .find(|linha| linha.starts_with("drm-engine-gfx:"))
+            .and_then(|linha| linha.split_once(':'))
+            .and_then(|(_, valor)| valor.split_whitespace().next())
+        {return linha.parse::<u64>().unwrap_or(0);}
+    }
+    0
+}
+
+pub (crate) fn registrador(mut registros: HashMap<u64, (u64, Option<u64>, Instant)>, pid: u64)->HashMap<u64, (u64, Option<u64>, Instant)>{
+
+    match registros.get(&pid){
+        Some(valor) => {
+            if !valor.1.is_none() {
+                if let Some(contador) = valor.1 {
+                    registros.insert(pid, (contador, Some(ler_contador_gpu(pid)), Instant::now()));
+                }
+            }
+            else{
+                let v = valor.0;
+                let t = valor.2;
+                registros.insert(pid, (v, Some(ler_contador_gpu(pid)), t));                 
+            }
+        },
+        None => {
+            registros.insert(pid, (ler_contador_gpu(pid), None, Instant::now()));
+        }
+    }
+registros
+}
+
+pub (crate) fn limpar_registros(mut registros: HashMap<u64, (u64, Option<u64>, Instant)>, pids: Vec<u32>)->HashMap<u64, (u64, Option<u64>, Instant)>{
+    registros.retain(|pid, _| pids.contains(&(*pid as u32)));
+    registros
+}
+
+
+pub (crate) fn gpu_pid(mut registro:&HashMap<u64, (u64, Option<u64>, Instant)>, pid: u64) -> f64{
+     if let Some(dados) = registro.get(&pid){
+        if dados.1.unwrap_or(0) != 0 {
+            let i = dados.2.elapsed().as_nanos() as f64;
+            let diferenca = dados.1.unwrap_or(0).saturating_sub(dados.0);
+            return format!("{:.1}", (diferenca as f64 / i as f64 * 100.0)).parse::<f64>().unwrap_or(0.0);        
+        }
+        else{return 0.0;}
+    }
+    0.0
+}

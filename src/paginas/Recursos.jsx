@@ -1,6 +1,21 @@
-import {Activity, Cpu, Gauge, HardDrive, Info, List, MemoryStick, Wifi, EthernetPort, Gpu, Microchip} from 'lucide-react';
+import {Activity, Cpu, Gauge, HardDrive, Info, List, MemoryStick, Wifi, EthernetPort, Gpu, Microchip, Eye, EyeClosed, EyeOff} from 'lucide-react';
+import { useState, useEffect } from 'react';
 import CardRecursos from '../components/CardRecursos';
 import './Recursos.css';
+
+
+function converterMemoria(valor) {
+  if (valor === null || valor === undefined || valor === '') return 0;
+
+  const bytes = Number(valor);
+  if (!Number.isFinite(bytes) || bytes < 0) return 0;
+
+  const MB = 1_000_000;
+  const GB = 1_000_000_000;
+
+  return bytes >= GB ? bytes / GB : bytes / MB;
+}
+
 
 
 function formatarMemoria(valor) {
@@ -19,10 +34,10 @@ function formatarMemoria(valor) {
     });
 
   if (bytes >= GB) {
-    return `${formatar(bytes / GB)} GB`;
+    return `${formatar(bytes / GB)}\u00A0GB`;
   }
 
-  return `${formatar(bytes / MB)} MB`;
+  return `${formatar(bytes / MB)}\u00A0MB`;
 }
 function formatarMemoria2(valor) {
   if (valor === null || valor === undefined || valor === '') return '—';
@@ -40,101 +55,172 @@ function formatarMemoria2(valor) {
     });
 
   if (bytes >= GB) {
-    return `${formatar(Math.floor(bytes / GB))} GB`;
+    return `${formatar(Math.floor(bytes / GB))}\u00A0GB`;
   }
 
-  return `${formatar(Math.floor(bytes / MB))} MB`;
+  return `${formatar(Math.floor(bytes / MB))}\u00A0MB`;
 }
 
 
+function Recursos({labels, labelsAvisos, monitor, monitorGPU, dadosSistemaRAM, att, historicoCPU, historicoRAM, historicoGPU, historicoVRAM, historicoDownload, historicoUpload}){
+const [visivel, setVisivel] = useState(false);
+function atualizar(){
+  if (!monitor.cpu.usoPercentual || 
+      !monitorGPU.modelo ||
+      !monitor.ram.usoPercentual ||
+      !monitorGPU.memoriaTotal ||
+      !monitor.disco.usoPercentual ||
+      !monitor.rede.interface){
+        setVisivel(!visivel); 
+        att();
+      }
+}
 
-function Recursos({monitor, monitorGPU, dadosSistemaRAM}){
-return (
+  return (
     <>
     <div className="conteudo-painel">
             <div className="cabecalho-secao">
               <div>
-                <h2>Uso dos recursos</h2>
-                <p>Acompanhe o estado atual do seu computador.</p>
+                <h2>{labels?.titulo}</h2>
+                <p>{labels?.descricao}</p>
               </div>
-              <span className="etiqueta-monitoramento"><span /> MONITORAMENTO</span>
+              <div className="btn-visualizar-monitor" onClick={() => {atualizar();}}>
+              <span className="etiqueta-monitoramento"><span /> {labels?.descricao2}</span>
+              {
+              !monitor.cpu.usoPercentual || 
+              !monitorGPU.modelo ||
+              !monitor.ram.usoPercentual ||
+              !monitorGPU.memoriaTotal ||
+              !monitor.disco.usoPercentual ||
+              !monitor.rede.interface 
+              ? visivel ? <EyeClosed /> : <Eye /> : <EyeOff />}
+              </div>
             </div>
 
             <div className="grade-recursos">
 
               
 
+              {visivel && !monitor.cpu.usoPercentual ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitor.cpu.usoPercentual ? true : false}
               icone={Cpu}
-              titulo="PROCESSAMENTO"
+              titulo={labels?.cpuTitulo}
               infocard={monitor.cpu.modelo}
+              historico={historicoCPU}
               temperatura={monitor.cpu.temperatura}
+              labelTemperatura={labels?.cpuTemperatura}
               porcentagem={monitor.cpu.usoPercentual}
-              label="CPU"
-              info={Number(monitor.cpu.frequencia) ? Number(monitor.cpu.frequencia).toLocaleString('pt-BR')+' MHz' : "Indefinido"} 
-              />
+              label={labels?.cpuTitulo2}
+              info={Number(monitor.cpu.frequencia) ? Number(monitor.cpu.frequencia).toLocaleString('pt-BR')+' MHz' : labelsAvisos?.indefinido} 
+              labelDetalhes={labels?.cpuDetalhes}
+              labels={labels} 
+              labelsAvisos={labelsAvisos}
+             />
+             }
 
+              {visivel && !monitorGPU.modelo ? "" :
               <CardRecursos 
               tipo="GeigerBar"
-              ativado={monitorGPU.usoPercentual || monitorGPU.modelo != "Desconhecido" || monitorGPU.temperatura ? true : false}
+              ativado={monitorGPU.usoPercentual || monitorGPU.modelo != labelsAvisos?.desconhecido || monitorGPU.temperatura ? true : false}
               icone={Gpu}
-              titulo="PLACA DE VÍDEO"
+              titulo={labels?.gpuTitulo}
               infocard={monitorGPU.modelo}
+              historico={historicoGPU}
               temperatura={monitorGPU.temperatura}
+              labelTemperatura={labels?.gpuTemperatura}
               porcentagem={monitorGPU.usoPercentual}
-              label="GPU" 
-              info={monitorGPU.usoPercentual || monitorGPU.modelo != "Desconhecido" || monitorGPU.temperatura ? monitorGPU.fabricante : "GPU indisponível!"}
-              />
+              label={labels?.gpuTitulo2}
+              info={monitorGPU.usoPercentual || monitorGPU.modelo != labelsAvisos?.desconhecido || monitorGPU.temperatura ? monitorGPU.fabricante : labelsAvisos?.semGpu}
+              labelDetalhes={labels?.gpuDetalhes}
+              labels={labels} 
+              labelsAvisos={labelsAvisos}
+             />
+            }
 
+              {visivel && !monitor.ram.usoPercentual ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitor.ram.usoPercentual ? true : false}
               icone={MemoryStick}
-              titulo="MEMORIA"
+              titulo={labels?.ramTitulo}
               infocard={monitor.ram.usoPercentual
-                ? `${dadosSistemaRAM.ddr} · ${dadosSistemaRAM.instalados}/${dadosSistemaRAM.soquetes} pentes · ${dadosSistemaRAM.velocidade} · ${formatarMemoria2(monitor.ram.total)}`
-                : 'Indefinido'}
+                ? `${dadosSistemaRAM.ddr} · ${dadosSistemaRAM.instalados}/${dadosSistemaRAM.soquetes} ${labels?.ramDetalhes2} · ${dadosSistemaRAM.velocidade} · ${formatarMemoria2(monitor.ram.total)}`
+                : labelsAvisos?.indefinido}
+              historico={historicoRAM}
               porcentagem={monitor.ram.usoPercentual}
-              label="RAM"
-              info={monitor.ram.usoPercentual ? "Usada: "+formatarMemoria(monitor.ram.usada)+" · Livre: "+formatarMemoria(monitor.ram.restante):"Indefinido"} 
+              label={labels?.ramTitulo2}
+              info={monitor.ram.usoPercentual ? labels?.ramLabelUsada+" "+formatarMemoria(monitor.ram.usada)+" "+labels?.ramLabelLivre+" "+formatarMemoria(monitor.ram.restante):labelsAvisos?.indefinido} 
+              labelDetalhes={labels?.ramDetalhes}
+              SWP={monitor?.swp.total ?
+                 converterMemoria(monitor?.swp.usada) > Math.floor(converterMemoria(monitor?.swp.total)) ?
+                  formatarMemoria2(monitor?.swp.usada)+"/"+formatarMemoria2(monitor?.swp.total)
+                  :
+                  formatarMemoria(monitor?.swp.usada)+"/"+formatarMemoria2(monitor?.swp.total)
+                :
+                labelsAvisos?.indefinido
+                } 
+              valorSWP={monitor?.swp?.usoPercentual}
+              labelSWP="SWP"
+              labelDetalhes={labels?.ramDetalhes}
+              labels={labels} 
+              labelsAvisos={labelsAvisos}
               />
+              }
 
 
-
+              {visivel && !monitorGPU.modelo ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitorGPU.memoriaTotal ? true : false}
               icone={Microchip}
-              titulo="MEMORIA DE VÍDEO"
-              infocard={monitorGPU.memoriaTotal && monitorGPU.memoriaTotal != 0 ? formatarMemoria2(monitorGPU.memoriaTotal) : "Indefinido"}
+              titulo={labels?.vramTitulo}
+              infocard={monitorGPU.memoriaTotal && monitorGPU.memoriaTotal != 0 ? formatarMemoria2(monitorGPU.memoriaTotal) : labelsAvisos?.indefinido}
               porcentagem={monitorGPU.usoPercentualMemoria}
+              historico={historicoVRAM}
               temperatura={monitorGPU.memoriaTotal ? monitorGPU.temperatura:""}
-              label="VRAM"
-              info={monitorGPU.memoriaTotal ? "Usada: "+formatarMemoria(monitorGPU.memoriaUsada)+" · Livre: "+formatarMemoria(monitorGPU.memoriaRestante) : "Memoria de vídeo indisponível!"} 
+              labelTemperatura={labels?.gpuTemperatura}
+              label={labels?.vramTitulo2}
+              info={monitorGPU.memoriaTotal ? labels?.vramLabelUsada+" "+formatarMemoria(monitorGPU.memoriaUsada)+" · "+labels?.vramLabelLivre+" "+formatarMemoria(monitorGPU.memoriaRestante) : labelsAvisos?.semMemoriaVideo} 
+              labelDetalhes={labels?.vramDetalhes}
+              labels={labels} 
+              labelsAvisos={labelsAvisos}
               />
-
+              }
+              
+              {visivel && !monitor.disco.usoPercentual ? "" :
               <CardRecursos 
               tipo="GeigerBar"
               ativado={monitor.disco.usoPercentual ? true : false}
               icone={HardDrive}
-              titulo="DISCO"
-              infocard={monitor.disco.usoPercentual ? monitor.disco.tipo+" · "+formatarMemoria2(monitor.disco.total):"Indefinido"}
+              titulo={labels?.discoTitulo}
+              infocard={monitor.disco.usoPercentual ? monitor.disco.tipo+" · "+formatarMemoria2(monitor.disco.total):labelsAvisos?.indefinido}
               porcentagem={monitor.disco.usoPercentual}
-              label="DISCO"
-              info={monitor.disco.usoPercentual ? "Usada: "+formatarMemoria(monitor.disco.usada)+" · Livre: "+formatarMemoria(monitor.disco.restante):"Indefinido"} 
+              label={labels?.discoTitulo2}
+              info={monitor.disco.usoPercentual ? labels?.discoLabelUsada+" "+formatarMemoria(monitor.disco.usada)+" · "+labels?.discoLabelLivre+" "+formatarMemoria(monitor.disco.restante):labelsAvisos?.indefinido}
+              labelDetalhes={labels?.discoDetalhes}
+              labels={labels} 
+              labelsAvisos={labelsAvisos}
               />
+              }
 
+              {visivel && !monitor.rede.interface ? "" :
               <CardRecursos 
               tipo="GraficoRede"
-              ativado={monitor.rede.interface != "Indefinido" ? true : false}
+              ativado={monitor.rede.interface ? true : false}
               icone={EthernetPort}
-              titulo="REDE"
+              titulo={labels?.redeTitulo}
               download={monitor.rede.download}
               upload={monitor.rede.upload}
-              infocard={'Interface '+monitor.rede.interface}
+              historico={historicoDownload}
+              historico2={historicoUpload}
+              infocard={labels?.redeDetalhes2+' '+monitor.rede.interface}
+              labelDetalhes={labels?.redeDetalhes}
+              labels={labels}
+              labelsAvisos={labelsAvisos}
               />
+              }
 
             </div>
 
