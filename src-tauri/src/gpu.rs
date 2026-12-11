@@ -4,6 +4,7 @@ use tauri::Emitter;
 use gfxinfo::{active_gpu};
 use std::{fs};
 use std::{collections::HashMap, time::Instant};
+use std::collections::HashSet;
 use crate::{
     modelos::{DadosGPU},
 };
@@ -100,8 +101,46 @@ pub(crate) fn consultar_gpu()->DadosGPU{
 }
 
 
+pub(crate) fn pids_da_arvore(pid_principal: u32) -> Vec<u32> {
+    let mut visitados = HashSet::new();
+    let mut pendentes = vec![pid_principal];
 
-fn ler_contador_gpu(pid: u64) -> u64 {
+    while let Some(pid) = pendentes.pop() {
+        if !visitados.insert(pid) {
+            continue;
+        }
+
+        let caminho = format!("/proc/{}/task", pid);
+
+        let Ok(threads) = fs::read_dir(caminho) else {
+            continue;
+        };
+
+        for thread in threads.flatten() {
+            let caminho = thread.path().join("children");
+
+            let Ok(conteudo) = fs::read_to_string(caminho) else {
+                continue;
+            };
+
+            for filho in conteudo.split_whitespace() {
+                if let Ok(filho) = filho.parse::<u32>() {
+                    if !visitados.contains(&filho) {
+                        pendentes.push(filho);
+                    }
+                }
+            }
+        }
+    }
+
+    let mut pids: Vec<u32> = visitados.into_iter().collect();
+
+    pids.sort_unstable();
+
+    pids
+}
+
+pub (crate) fn ler_contador_gpu(pid: u64) -> u64 {
     let diretorio = format!("/proc/{pid}/fdinfo");
 
     let Ok(arquivos) = fs::read_dir(diretorio) else {return 0;};
@@ -121,7 +160,19 @@ fn ler_contador_gpu(pid: u64) -> u64 {
     0
 }
 
-pub (crate) fn registrador(mut registros: HashMap<u64, (u64, Option<u64>, Instant)>, pid: u64)->HashMap<u64, (u64, Option<u64>, Instant)>{
+fn encontrar_pid_gpu(pid: u32) -> u64 {
+    let p = pids_da_arvore(pid)
+             .into_iter()
+             .find(|&pid| ler_contador_gpu(pid.into()) > 0);
+    match p {
+        Some(pid) => { pid as u64},
+        None => 0
+    }
+}
+
+pub (crate) fn registrador(mut registros: HashMap<u64, (u64, Option<u64>, Instant)>, mut pid: u64)->HashMap<u64, (u64, Option<u64>, Instant)>{
+
+    pid = encontrar_pid_gpu(pid.try_into().unwrap());
 
     match registros.get(&pid){
         Some(valor) => {
@@ -149,7 +200,9 @@ pub (crate) fn limpar_registros(mut registros: HashMap<u64, (u64, Option<u64>, I
 }
 
 
-pub (crate) fn gpu_pid(mut registro:&HashMap<u64, (u64, Option<u64>, Instant)>, pid: u64) -> f64{
+
+pub (crate) fn gpu_pid(mut registro:&HashMap<u64, (u64, Option<u64>, Instant)>, mut pid: u64) -> f64{
+     pid = encontrar_pid_gpu(pid.try_into().unwrap());
      if let Some(dados) = registro.get(&pid){
         if dados.1.unwrap_or(0) != 0 {
             let i = dados.2.elapsed().as_nanos() as f64;

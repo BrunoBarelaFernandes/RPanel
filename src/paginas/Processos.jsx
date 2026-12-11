@@ -44,6 +44,7 @@ function Processos({ labels, processos = [], onEncerrar }) {
 
   const processoSelecionado = processos.find((processo) => processo.pid === pidSelecionado);
 
+  
   async function confirmarEncerramento() {
     await invoke("encerrar_app", {
       pid: aplicativoSelecionado.pid,

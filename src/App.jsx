@@ -60,11 +60,11 @@ function App() {
 
   const [popupAberto, setPopupAberto] = useState(false);
 
-  useEffect(() => {
-    const bloquearMenuPadrao = (event) => { event.preventDefault(); };
-    document.addEventListener("contextmenu", bloquearMenuPadrao);
-    return () => { document.removeEventListener("contextmenu", bloquearMenuPadrao); };
-  }, []);
+  // useEffect(() => {
+  //   const bloquearMenuPadrao = (event) => { event.preventDefault(); };
+  //   document.addEventListener("contextmenu", bloquearMenuPadrao);
+  //   return () => { document.removeEventListener("contextmenu", bloquearMenuPadrao); };
+  // }, []);
 
 
   useEffect(() => {
@@ -96,6 +96,11 @@ function App() {
 
       const pararMonitorProcessos = await listen("DadosMonitorProcessos", (event) => {
         setDadosProcessos(event.payload);
+console.table(event.payload.map(processo => ({
+    nome: processo.nome,
+    pid: processo.pid,
+    gpu: processo.gpu
+})));
       });
 
 

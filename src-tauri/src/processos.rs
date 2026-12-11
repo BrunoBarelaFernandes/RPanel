@@ -116,7 +116,6 @@ pub(crate) fn resolver_icone(nome: String)->String{
 }
 
 
-
 pub(crate) fn pids_da_arvore(pid_principal: u32) -> Vec<u32> {
     let mut visitados = HashSet::new();
     let mut pendentes = vec![pid_principal];
@@ -310,6 +309,7 @@ pub(crate) fn processos(app: tauri::AppHandle){
             let mut filho = false;
             gpu_total = gpu::gpu_pid(&registros_gpu, pid.into());
             registros_gpu = gpu::registrador(registros_gpu, pid.into());
+
            //println!("{}", gpu_total);
             for pid_processo in pids_da_arvore(pid) {
                 if let Some(processo) = monitor.sistema.process(sysinfo::Pid::from_u32(pid_processo)) {
@@ -328,7 +328,9 @@ pub(crate) fn processos(app: tauri::AppHandle){
             if resolver_icone(nome_app.to_string()) != ""{icone=resolver_icone(nome_app.to_string());}
             if snap::icone(pid) != ""{icone=snap::icone(pid);}
 
+
             if pids_jogos_steam.contains(&pid){
+
                 //println!("STEAM PID: {} Nome {} Icone: {}", pid, steam::nome(pid), steam::icone(pid));
                 lista.push(DadosProcesso {
                     icone: steam::icone(pid),
@@ -340,6 +342,7 @@ pub(crate) fn processos(app: tauri::AppHandle){
             });
             }
             else{
+
             lista.push(DadosProcesso {
                 icone: icone,
                 pid,
@@ -361,15 +364,23 @@ pub(crate) fn processos(app: tauri::AppHandle){
             });
         }
         else{
-            let mut nomes_vistos = Vec::new();
-            lista.retain(|processo| {
-                if nomes_vistos.contains(&processo.nome) {false}
-                 else {
-                    nomes_vistos.push(processo.nome.clone());
-                    true
+            let mut lista_unica: Vec<DadosProcesso> = Vec::new();
+            
+            for processo in &lista {
+                if let Some(atual) = lista_unica
+                 .iter_mut()
+                 .find(|atual| atual.nome == processo.nome)
+                 {
+                    if processo.gpu > atual.gpu {
+                        *atual = processo.clone();
+                    }
+                } else {
+                    lista_unica.push(processo.clone());
                 }
-            });
+            }
+            lista = lista_unica;
         }
+
         let _ = app.emit("DadosMonitorProcessos", lista);
 
     }
